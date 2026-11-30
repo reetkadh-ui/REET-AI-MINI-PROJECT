@@ -1,0 +1,26 @@
+[
+  {
+    "done": false,
+    "hint": "inhale 4s, hold 4s, exhale 6s",
+    "id": "deepBreath",
+    "label": "5-minute deep breathing"
+  },
+  {
+    "done": false,
+    "hint": "follow 4-4-4-4 rhythm",
+    "id": "boxBreath",
+    "label": "Box breathing session"
+  },
+  {
+    "done": false,
+    "hint": "capture them in the journal",
+    "id": "gratitude",
+    "label": "Write three things you are grateful for"
+  },
+  {
+    "done": false,
+    "hint": "stretch or step outside for 3 minutes",
+    "id": "mindfulBreak",
+    "label": "Take a short mindful break"
+  }
+]

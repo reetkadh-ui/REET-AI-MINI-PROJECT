@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard | ML DL Student Performance Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="dashboard.css"/>
+</head>
+<body>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loader-box">
+    <div class="brain-pulse">🧠</div>
+    <h2>ML DL Student Performance Prediction</h2>
+    <p id="loadStatus">Loading AI models...</p>
+    <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">🧠 ML DL <span>Student Prediction</span></a>
+    <div class="nav-links-center">
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="assessment.html">Assessment</a>
+      <a href="index.html">Presentation</a>
+    </div>
+    <div class="nav-right">
+      <button class="btn-sound" id="soundToggle" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+      <div class="user-pill">
+        <div class="u-avatar user-avatar">A</div>
+        <div class="u-info"><div class="user-name">User</div><div class="user-email" style="font-size:.68rem;color:var(--muted)"></div></div>
+        <button class="logout-btn" onclick="authLogout()" title="Logout">↩</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="dashboard">
+
+  <!-- LEFT: Webcam + Emotion -->
+  <aside class="panel panel-left">
+    <div class="panel-header">
+      <h2>📸 Emotion Detection</h2>
+      <div class="cam-status" id="camStatus"><span class="status-dot inactive"></span> Off</div>
+    </div>
+    <div class="webcam-wrapper">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="overlay"></canvas>
+      <div class="cam-placeholder" id="camPlaceholder">
+        <div class="cam-icon">📷</div><p>Click Start Camera</p>
+      </div>
+    </div>
+    <div class="cam-controls">
+      <button class="btn-cam" id="startCam">▶ Start</button>
+      <button class="btn-cam btn-stop" id="stopCam" disabled>■ Stop</button>
+    </div>
+    <div class="emotion-display" id="emotionDisplay">
+      <div class="ed-title">Detected Emotion</div>
+      <div class="ed-emoji" id="detectedEmoji">—</div>
+      <div class="ed-label" id="detectedLabel">Waiting...</div>
+      <div class="emotion-bars" id="emotionBars"></div>
+    </div>
+
+    <!-- Stress Detector Score -->
+    <div class="stress-detector">
+      <div class="sd-title">⚡ Live Stress Score</div>
+      <div class="sd-gauge">
+        <canvas id="stressGauge" width="160" height="90"></canvas>
+        <div class="sd-val" id="sdVal">—</div>
+      </div>
+      <div class="sd-level" id="sdLevel">Start camera to detect</div>
+    </div>
+
+    <div class="emotion-history">
+      <div class="eh-title">Mood Log (last 10)</div>
+      <div class="eh-chips" id="emotionHistory"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER: Tabs -->
+  <section class="panel panel-center">
+    <div class="center-tabs">
+      <button class="ctab active" id="ctab-lifestyle" onclick="switchCTab('lifestyle')">📋 Lifestyle</button>
+      <button class="ctab" id="ctab-mood" onclick="switchCTab('mood')">📈 Mood History</button>
+      <button class="ctab" id="ctab-stress" onclick="switchCTab('stress')">🔥 Stress History</button>
+    </div>
+
+    <!-- Lifestyle Inputs -->
+    <div class="ctab-content active" id="content-lifestyle">
+      <div class="panel-header" style="margin-bottom:.75rem">
+        <h2>📋 Lifestyle Data</h2>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-predict" id="exportBtn" style="background: linear-gradient(135deg, var(--secondary), #0284c7);">📄 Export PDF</button>
+          <button class="btn-predict" id="predictBtn">⚡ Predict</button>
+        </div>
+      </div>
+      <div class="inputs-grid">
+        <div class="input-group"><label>😴 Sleep Hours (per night)</label>
+          <div class="slider-row"><input type="range" id="sleep" min="2" max="12" value="7" step="0.5"/><span class="slider-val" id="sleepVal">7h</span></div>
+          <div class="slider-hint">Recommended: 7–9h</div></div>
+        <div class="input-group"><label>📚 Study / Work Hours (per day)</label>
+          <div class="slider-row"><input type="range" id="study" min="0" max="16" value="6" step="0.5"/><span class="slider-val" id="studyVal">6h</span></div>
+          <div class="slider-hint">Optimal: 6–8h</div></div>
+        <div class="input-group"><label>📱 Screen Time (non-study, hrs/day)</label>
+          <div class="slider-row"><input type="range" id="screen" min="0" max="12" value="3" step="0.5"/><span class="slider-val" id="screenVal">3h</span></div>
+          <div class="slider-hint">Limit: under 2h</div></div>
+        <div class="input-group"><label>🏃 Physical Activity (hrs/week)</label>
+          <div class="slider-row"><input type="range" id="activity" min="0" max="20" value="4" step="0.5"/><span class="slider-val" id="activityVal">4h</span></div>
+          <div class="slider-hint">WHO: 2.5h/week min</div></div>
+        <div class="input-group"><label>🔥 Self-Reported Stress (1–10)</label>
+          <div class="slider-row"><input type="range" id="stress" min="1" max="10" value="4" step="1"/><span class="slider-val stress-val" id="stressVal">4/10</span></div>
+          <div class="slider-hint">1=Calm · 10=Extreme</div></div>
+        <div class="input-group"><label>🎓 Current GPA / KPI (out of 10)</label>
+          <div class="slider-row"><input type="range" id="gpa" min="0" max="10" value="7" step="0.1"/><span class="slider-val" id="gpaVal">7.0</span></div>
+          <div class="slider-hint">Your current score</div></div>
+      </div>
+      <div class="emotion-integration"><span class="ei-dot" id="eiDot"></span><span id="eiText">Start camera to include emotion data</span></div>
+      
+      <!-- New Radar Chart Section -->
+      <div class="radar-section" id="radarSection" style="margin-top:2rem; padding:1.5rem; background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:16px;">
+        <h3 style="margin-bottom:1rem; text-align:center; color:var(--text);">📊 Student Stats Radar</h3>
+        <div class="chart-wrap" style="height:300px;"><canvas id="radarChart"></canvas></div>
+      </div>
+
+      <div class="shap-section" id="shapSection" style="display:none">
+        <div class="shap-title">🔍 SHAP Feature Importance</div>
+        <div class="shap-bars" id="shapBars"></div>
+      </div>
+    </div>
+
+    <!-- Mood History Chart -->
+    <div class="ctab-content" id="content-mood">
+      <h2 style="margin-bottom:1rem">📈 Mood History</h2>
+      <div class="chart-wrap"><canvas id="moodChart"></canvas></div>
+      <div class="mood-log-grid" id="moodLogGrid"></div>
+      <button class="btn-clear" onclick="clearHistory('mood')">🗑 Clear History</button>
+    </div>
+
+    <!-- Stress History Chart -->
+    <div class="ctab-content" id="content-stress">
+      <h2 style="margin-bottom:1rem">🔥 Stress Score History</h2>
+      <div class="chart-wrap"><canvas id="stressChart"></canvas></div>
+      <div class="assess-link">
+        <p>Take a full <a href="assessment.html">Stress Assessment →</a> for a clinical score</p>
+      </div>
+      <div class="stress-history-cards" id="stressHistoryCards"></div>
+      <button class="btn-clear" onclick="clearHistory('stress')">🗑 Clear History</button>
+    </div>
+  </section>
+
+  <!-- RIGHT: Predictions + Chatbot -->
+  <aside class="panel panel-right">
+    <div class="panel-header">
+      <h2>🎯 AI Predictions</h2>
+      <div class="pred-badge" id="predBadge">Awaiting</div>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="sc-icon">🎯</div>
+        <div class="sc-text">
+          <div class="sc-label">Today's Focus</div>
+          <div class="sc-value" id="summaryFocus">Complete a short breathing exercise to reset.</div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="sc-icon">🧠</div>
+        <div class="sc-text">
+          <div class="sc-label">Mood Snapshot</div>
+          <div class="sc-value" id="summaryMood">Awaiting emotion detection.</div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="sc-icon">📝</div>
+        <div class="sc-text">
+          <div class="sc-label">Journal Prompt</div>
+          <div class="sc-value" id="summaryPrompt">Write one thing you are grateful for today.</div>
+        </div>
+      </div>
+    </div>
+    <div class="prediction-cards">
+      <div class="pred-card" id="cardGPA">
+        <div class="pc-top"><div class="pc-icon">🎓</div><div class="pc-info"><div class="pc-label">Predicted GPA / KPI</div><div class="pc-sub">Academic Performance</div></div></div>
+        <div class="pc-val" id="predGPA">—</div>
+        <div class="meter-bar"><div class="meter-fill gpa-fill" id="mGPA"></div></div>
+        <div class="meter-scale"><span>0</span><span>5</span><span>10</span></div>
+        <div class="pc-status" id="statusGPA"></div>
+      </div>
+      <div class="pred-card" id="cardStress">
+        <div class="pc-top"><div class="pc-icon">⚡</div><div class="pc-info"><div class="pc-label">Stress Index</div><div class="pc-sub">Psychological Load</div></div></div>
+        <div class="pc-val" id="predStress">—</div>
+        <div class="meter-bar"><div class="meter-fill stress-fill" id="mStress"></div></div>
+        <div class="meter-scale"><span>Low</span><span>Med</span><span>High</span></div>
+        <div class="pc-status" id="statusStress"></div>
+      </div>
+      <div class="pred-card" id="cardBurnout">
+        <div class="pc-top"><div class="pc-icon">🔥</div><div class="pc-info"><div class="pc-label">Burnout Probability</div><div class="pc-sub">Risk of Burnout</div></div></div>
+        <div class="pc-val" id="predBurnout">—</div>
+        <div class="meter-bar"><div class="meter-fill burnout-fill" id="mBurnout"></div></div>
+        <div class="meter-scale"><span>0%</span><span>50%</span><span>100%</span></div>
+        <div class="pc-status" id="statusBurnout"></div>
+      </div>
+      <div class="pred-card" id="cardProductivity">
+        <div class="pc-top"><div class="pc-icon">🚀</div><div class="pc-info"><div class="pc-label">Productivity Score</div><div class="pc-sub">Daily Efficiency</div></div></div>
+        <div class="pc-val" id="predProductivity">—</div>
+        <div class="meter-bar"><div class="meter-fill prod-fill" id="mProductivity"></div></div>
+        <div class="meter-scale"><span>0</span><span>50</span><span>100</span></div>
+        <div class="pc-status" id="statusProductivity"></div>
+      </div>
+    </div>
+    <div class="recommendations" id="recommendations" style="display:none">
+      <div class="rec-title">💡 Recommendations</div>
+      <ul class="rec-list" id="recList"></ul>
+    </div>
+
+    <div class="wellness-actions">
+      <div class="wellness-card" id="ritualsCard">
+        <div class="wa-header"><span>🧘 Daily Wellness Rituals</span><button class="btn-reset" id="resetTasks">Reset</button></div>
+        <div class="task-list" id="taskList"></div>
+      </div>
+      <div class="wellness-card journal-card">
+        <div class="wa-header"><span>📝 Gratitude Journal</span><button class="btn-save" id="saveJournal">Save Entry</button></div>
+        <textarea id="journalEntry" placeholder="Today I am grateful for..."></textarea>
+        <div class="journal-meta"><span id="journalSentiment">Mood: —</span><span id="journalSavedAt"></span></div>
+      </div>
+    </div>
+
+    <div class="alert-box" id="alertBox" style="display:none"></div>
+    <div class="quick-links">
+      <a href="assessment.html" class="ql-btn">🧪 Take Full Assessment</a>
+    </div>
+  </aside>
+
+</main>
+
+<!-- CHATBOT WIDGET -->
+<div class="chatbot-toggle" id="chatToggle" onclick="toggleChat()">💬<span class="chat-badge" id="chatBadge" style="display:none">1</span></div>
+<div class="chatbot-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="ch-info"><div class="ch-avatar">🤖</div><div><div class="ch-name">MindBot AI</div><div class="ch-status">● Online</div></div></div>
+    <button class="ch-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot">Hi! I'm MindBot 👋 I'm here to help with your academic stress and mental well-being. How are you feeling today?</div>
+  </div>
+  <div class="chat-suggestions" id="chatSuggestions">
+    <button onclick="sendSugg(this)">😰 I'm stressed</button>
+    <button onclick="sendSugg(this)">📚 Study tips</button>
+    <button onclick="sendSugg(this)">😴 Sleep advice</button>
+    <button onclick="sendSugg(this)">📊 My scores</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<script src="auth.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

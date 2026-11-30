@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | ML DL Student Performance Prediction</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#050818;--primary:#6c63ff;--secondary:#00d4ff;--accent:#ff6584;--glass:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.09);--text:#e8eaf6;--muted:#8892b0}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+    .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.25;animation:float 8s ease-in-out infinite}
+    .orb1{width:500px;height:500px;background:var(--primary);top:-150px;left:-150px}
+    .orb2{width:400px;height:400px;background:var(--secondary);bottom:-100px;right:-100px;animation-delay:3s}
+    .orb3{width:250px;height:250px;background:var(--accent);top:60%;left:60%;animation-delay:1.5s}
+    .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(108,99,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,.05) 1px,transparent 1px);background-size:50px 50px}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+    .login-wrap{position:relative;z-index:10;width:100%;max-width:480px;padding:1rem}
+    .login-box{background:rgba(10,15,36,.85);border:1px solid var(--border);border-radius:20px;padding:2.5rem;backdrop-filter:blur(20px)}
+    .login-logo{text-align:center;margin-bottom:2rem}
+    .login-logo .brain{font-size:3rem;display:block;margin-bottom:.5rem;animation:pulse 2s ease-in-out infinite}
+    .login-logo h1{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.3}
+    .login-logo p{color:var(--muted);font-size:.82rem;margin-top:.3rem}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+    .tabs{display:flex;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:1.75rem;gap:4px}
+    .tab{flex:1;padding:.45rem;border:none;background:none;color:var(--muted);font-size:.85rem;font-weight:600;border-radius:7px;cursor:pointer;transition:all .3s}
+    .tab.active{background:linear-gradient(135deg,var(--primary),#8b80ff);color:#fff}
+
+    .form-group{margin-bottom:1.1rem}
+    .form-group label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:.5rem}
+    .input-wrap{position:relative}
+    .input-wrap span{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none}
+    .form-group input{width:100%;padding:.75rem 1rem .75rem 2.5rem;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.9rem;font-family:'Inter',sans-serif;outline:none;transition:border-color .3s}
+    .form-group input:focus{border-color:var(--primary)}
+    .form-group input::placeholder{color:rgba(136,146,176,.5)}
+
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+    .forgot{text-align:right;font-size:.78rem;color:var(--primary);cursor:pointer;margin-top:-.5rem;margin-bottom:.5rem;text-decoration:none}
+    .btn-login{width:100%;padding:.8rem;border:none;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .3s;margin-top:.5rem}
+    .btn-login:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(108,99,255,.4)}
+    .btn-login:active{transform:scale(.98)}
+
+    .divider{display:flex;align-items:center;gap:.75rem;margin:1.2rem 0;color:var(--muted);font-size:.78rem}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+    .social-btns{display:flex;gap:.75rem}
+    .btn-social{flex:1;padding:.6rem;border:1px solid var(--border);border-radius:10px;background:var(--glass);color:var(--muted);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:.4rem}
+    .btn-social:hover{border-color:var(--primary);color:var(--text)}
+
+    .error-msg{background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.3);color:#ff6b6b;border-radius:8px;padding:.6rem .9rem;font-size:.82rem;margin-bottom:1rem;display:none}
+    .error-msg.show{display:block}
+    .success-msg{background:rgba(0,255,179,.08);border:1px solid rgba(0,255,179,.25);color:#00ffb3;border-radius:8px;padding:.6rem .9rem;font-size:.82rem;margin-bottom:1rem;display:none}
+    .success-msg.show{display:block}
+
+    .demo-hint{text-align:center;font-size:.75rem;color:var(--muted);margin-top:1.2rem}
+    .demo-hint span{color:var(--secondary);cursor:pointer;font-weight:600}
+    .demo-hint span:hover{text-decoration:underline}
+  </style>
+</head>
+<body>
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  <div class="grid"></div>
+
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-logo">
+        <span class="brain">🧠</span>
+        <h1>ML DL Student Performance Prediction</h1>
+        <p>AI-Powered Mental Health & Academic Analytics</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="tab" id="tabRegister" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <div id="errorMsg" class="error-msg"></div>
+      <div id="successMsg" class="success-msg"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <div class="input-wrap"><span>📧</span>
+            <input id="loginEmail" type="email" placeholder="you@university.edu" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap"><span>🔒</span>
+            <input id="loginPass" type="password" placeholder="Enter your password" required />
+          </div>
+        </div>
+        <a class="forgot">Forgot password?</a>
+        <button class="btn-login" type="submit">Sign In →</button>
+        <div class="divider">or continue with</div>
+        <div class="social-btns">
+          <button type="button" class="btn-social" onclick="demoLogin()">🎓 Demo Student</button>
+          <button type="button" class="btn-social" onclick="demoLogin('prof')">💼 Demo Faculty</button>
+        </div>
+        <div class="demo-hint">Quick access: <span onclick="demoLogin()">Click Demo Student</span> to explore without registering</div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" onsubmit="handleRegister(event)" style="display:none">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <div class="input-wrap"><span>👤</span>
+              <input id="regFirst" type="text" placeholder="John" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <div class="input-wrap"><span>👤</span>
+              <input id="regLast" type="text" placeholder="Doe" required />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>University Email</label>
+          <div class="input-wrap"><span>📧</span>
+            <input id="regEmail" type="email" placeholder="you@university.edu" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Department / Course</label>
+          <div class="input-wrap"><span>🏛️</span>
+            <input id="regDept" type="text" placeholder="e.g. Computer Science" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap"><span>🔒</span>
+            <input id="regPass" type="password" placeholder="Min. 6 characters" required minlength="6" />
+          </div>
+        </div>
+        <button class="btn-login" type="submit">Create Account →</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (authGetUser()) window.location.href = 'dashboard.html';
+
+    function switchTab(tab) {
+      document.getElementById('loginForm').style.display = tab==='login' ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = tab==='register' ? 'block' : 'none';
+      document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+      document.getElementById('tabRegister').classList.toggle('active', tab==='register');
+      clearMsgs();
+    }
+    function showError(msg) { const e=document.getElementById('errorMsg'); e.textContent=msg; e.classList.add('show'); }
+    function showSuccess(msg) { const e=document.getElementById('successMsg'); e.textContent=msg; e.classList.add('show'); }
+    function clearMsgs() { document.getElementById('errorMsg').classList.remove('show'); document.getElementById('successMsg').classList.remove('show'); }
+
+    function handleLogin(e) {
+      e.preventDefault(); clearMsgs();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const users = JSON.parse(localStorage.getItem('dlml_users') || '[]');
+      const user = users.find(u => u.email === email && u.password === pass);
+      if (!user) { showError('Invalid email or password. Try Demo Student instead.'); return; }
+      authLogin(user);
+      window.location.href = 'dashboard.html';
+    }
+
+    function handleRegister(e) {
+      e.preventDefault(); clearMsgs();
+      const first = document.getElementById('regFirst').value.trim();
+      const last = document.getElementById('regLast').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const dept = document.getElementById('regDept').value.trim();
+      const pass = document.getElementById('regPass').value;
+      const users = JSON.parse(localStorage.getItem('dlml_users') || '[]');
+      if (users.find(u => u.email === email)) { showError('Email already registered. Please sign in.'); return; }
+      const user = { name: first+' '+last, email, dept, password: pass, joined: new Date().toISOString() };
+      users.push(user);
+      localStorage.setItem('dlml_users', JSON.stringify(users));
+      showSuccess('Account created! Signing you in...');
+      setTimeout(() => { authLogin(user); window.location.href = 'dashboard.html'; }, 1200);
+    }
+
+    function demoLogin(type='student') {
+      const user = type==='prof'
+        ? { name:'Dr. Sharma', email:'sharma@university.edu', dept:'Faculty - CS', role:'faculty' }
+        : { name:'Alance Tanwar', email:'alance@student.edu', dept:'Computer Science - Final Year', role:'student' };
+      authLogin(user);
+      window.location.href = 'dashboard.html';
+    }
+  </script>
+</body>
+</html>
